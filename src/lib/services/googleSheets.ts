@@ -14,6 +14,9 @@ interface GoogleSheetsConfig {
 
 function initializeSheetsClient(serviceAccountKey: string) {
   const credentials = JSON.parse(serviceAccountKey);
+  if (credentials.private_key) {
+    credentials.private_key = credentials.private_key.replace(/\\n/g, "\n");
+  }
   const auth = new google.auth.GoogleAuth({
     credentials,
     scopes: ["https://www.googleapis.com/auth/spreadsheets"],

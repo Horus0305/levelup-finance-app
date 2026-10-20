@@ -1,7 +1,8 @@
 "use client";
 
-import { Play, BookOpen, TrendingUp } from "lucide-react";
+import { Play, BookOpen, TrendingUp, ExternalLink } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { formatYouTubeEmbedUrl, getYouTubeWatchUrl } from "@/lib/youtube";
 
 interface DemoLecturesSectionProps {
   youtubeUrl?: string;
@@ -10,6 +11,9 @@ interface DemoLecturesSectionProps {
 export function DemoLecturesSection({
   youtubeUrl = "https://www.youtube.com/embed/97QoYhUFxsA",
 }: DemoLecturesSectionProps) {
+  const embedUrl = formatYouTubeEmbedUrl(youtubeUrl);
+  const watchUrl = getYouTubeWatchUrl(youtubeUrl);
+
   return (
     <section id="demo-lectures" className="py-20">
       <div className="container">
@@ -23,20 +27,35 @@ export function DemoLecturesSection({
         </div>
 
         <div className="max-w-4xl mx-auto space-y-8">
-          {/* Video Embed */}
-          <Card className="overflow-hidden border-2 border-primary/20">
+          {/* Video / Playlist Embed */}
+          <Card className="overflow-hidden border-2 border-primary/20 shadow-md">
             <CardContent className="p-0">
-              <div className="aspect-video w-full">
+              <div className="aspect-video w-full bg-slate-950">
                 <iframe
                   className="w-full h-full"
-                  src={youtubeUrl}
+                  src={embedUrl}
                   title="LevelUp Finance Institute Demo Lecture"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
                   allowFullScreen
                 ></iframe>
               </div>
             </CardContent>
           </Card>
+
+          {watchUrl && (
+            <div className="flex justify-center sm:justify-end -mt-4">
+              <a
+                href={watchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors py-1 px-2.5 rounded-md hover:bg-muted"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Watch on YouTube
+              </a>
+            </div>
+          )}
 
           {/* Benefits Grid */}
           <div className="grid gap-6 md:grid-cols-3">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SiteSettings, DEFAULT_SETTINGS } from "@/lib/types/settings";
+import { formatYouTubeEmbedUrl } from "@/lib/youtube";
 import {
   Save, RefreshCw, Calendar, Play, MapPin, DollarSign, CheckCircle,
   Phone, Mail, MessageCircle, Clock, Monitor, Megaphone, ToggleLeft,
@@ -92,9 +93,9 @@ const FIELDS: SettingField[] = [
   // ── MEDIA ─────────────────────────────────────────────────────────────
   {
     key: "youtube_url",
-    label: "Demo Lecture YouTube URL",
-    description: "Embed URL for the demo lecture video",
-    placeholder: "https://www.youtube.com/embed/...",
+    label: "Demo Lecture / Playlist YouTube URL",
+    description: "Paste any YouTube link: playlist (e.g. youtube.com/playlist?list=...), single video, mobile link, or embed URL",
+    placeholder: "https://www.youtube.com/playlist?list=... or https://youtu.be/...",
     icon: Play,
     group: "Media",
   },
@@ -189,12 +190,17 @@ export default function ContentPage() {
     setError("");
     setSaved(false);
     try {
+      const sanitizedSettings = {
+        ...settings,
+        youtube_url: settings.youtube_url ? formatYouTubeEmbedUrl(settings.youtube_url) : settings.youtube_url,
+      };
       const res = await fetch("/api/admin/content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ settings }),
+        body: JSON.stringify({ settings: sanitizedSettings }),
       });
       if (res.ok) {
+        setSettings(sanitizedSettings);
         setSaved(true);
         setTimeout(() => setSaved(false), 3000);
       } else {
@@ -290,10 +296,11 @@ export default function ContentPage() {
                         {key === "youtube_url" && settings.youtube_url && (
                           <div className="mt-3 rounded-xl overflow-hidden border border-slate-700/50 aspect-video">
                             <iframe
-                              src={settings.youtube_url}
+                              src={formatYouTubeEmbedUrl(settings.youtube_url)}
                               className="w-full h-full"
                               title="Preview"
-                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                              referrerPolicy="strict-origin-when-cross-origin"
                               allowFullScreen
                             />
                           </div>
